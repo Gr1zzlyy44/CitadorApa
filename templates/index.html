@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marcadores → APA 7</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── Variables de paleta ─────────────────────────────────────────────── */
+    :root {
+      --french-puce:  #4C1208;
+      --antique-ruby: #7B1D26;
+      --solid-pink:   #893A49;
+      --parrot-pink:  #CA99AB;
+      --queen-pink:   #E4CDDD;
+      --bg:           #fdf6f8;
+      --white:        #ffffff;
+      --text:         #2d1a1f;
+      --radius:       12px;
+      --shadow:       0 4px 24px rgba(76,18,8,.09);
+      --t:            300ms ease;
+    }
+
+    /* ─── Reset base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── Layout ──────────────────────────────────────────────────────────── */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 3rem;
+    }
+
+    /* ─── Cabecera ────────────────────────────────────────────────────────── */
+    .app-header {
+      text-align: center;
+      margin-bottom: 2.75rem;
+    }
+    .app-header .badge {
+      display: inline-block;
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--solid-pink);
+      background: var(--queen-pink);
+      padding: .25rem .9rem;
+      border-radius: 999px;
+      margin-bottom: .9rem;
+    }
+    .app-header h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 2.1rem;
+      color: var(--french-puce);
+      line-height: 1.2;
+      margin-bottom: .5rem;
+    }
+    .app-header p {
+      color: var(--solid-pink);
+      font-size: .95rem;
+    }
+
+    /* ─── Card base ───────────────────────────────────────────────────────── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--parrot-pink);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    /* ─── Step header ─────────────────────────────────────────────────────── */
+    .step-header { margin-bottom: 1.5rem; }
+    .step-header h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--french-puce);
+      margin-bottom: .3rem;
+    }
+    .step-header p { color: var(--solid-pink); font-size: .9rem; }
+
+    /* ─── Pasos (animación fade-slide-up) ────────────────────────────────── */
+    .step { display: none; }
+    .step.active {
+      display: block;
+      animation: fadeUp var(--t) both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Zona drag & drop ───────────────────────────────────────────────── */
+    .drop-zone {
+      position: relative;
+      border: 2px dashed var(--antique-ruby);
+      border-radius: var(--radius);
+      padding: 3rem 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: background var(--t), border-color var(--t);
+      overflow: hidden;
+    }
+    .drop-zone:hover,
+    .drop-zone.dragover {
+      background: var(--queen-pink);
+      border-color: var(--solid-pink);
+    }
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 0;
+    }
+    .drop-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 1.1rem;
+      color: var(--antique-ruby);
+    }
+    .drop-zone h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.1rem;
+      color: var(--french-puce);
+      margin-bottom: .45rem;
+    }
+    .drop-zone .subtitle { color: var(--parrot-pink); font-size: .88rem; }
+    .drop-zone .file-badge {
+      display: inline-block;
+      margin-top: 1rem;
+      font-size: .78rem;
+      font-weight: 600;
+      background: var(--queen-pink);
+      color: var(--solid-pink);
+      padding: .2rem .7rem;
+      border-radius: 999px;
+    }
+
+    /* Estado de carga dentro del drop-zone */
+    .dz-loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .9rem;
+      padding: 1rem 0;
+    }
+    .dz-loading p { color: var(--parrot-pink); font-size: .9rem; }
+
+    /* ─── Chips de carpeta ───────────────────────────────────────────────── */
+    .folders-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem;
+      margin: 1.25rem 0 1rem;
+    }
+    .folder-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .45rem 1rem;
+      border: 1.5px solid var(--parrot-pink);
+      border-radius: 999px;
+      cursor: pointer;
+      background: var(--white);
+      font-family: inherit;
+      font-size: .88rem;
+      color: var(--french-puce);
+      transition: all var(--t);
+    }
+    .folder-chip:hover {
+      border-color: var(--solid-pink);
+      background: var(--queen-pink);
+    }
+    .folder-chip.selected {
+      border-color: var(--antique-ruby);
+      background: var(--antique-ruby);
+      color: var(--queen-pink);
+    }
+    .folder-chip .chip-count {
+      font-size: .72rem;
+      font-weight: 700;
+      background: var(--queen-pink);
+      color: var(--antique-ruby);
+      padding: .1rem .45rem;
+      border-radius: 999px;
+    }
+    .folder-chip.selected .chip-count {
+      background: rgba(228,205,221,.25);
+      color: var(--queen-pink);
+    }
+
+    /* Cuadro de info de selección */
+    .selection-info {
+      background: var(--queen-pink);
+      border-radius: 8px;
+      padding: .7rem 1rem;
+      font-size: .88rem;
+      color: var(--french-puce);
+      margin-bottom: 1.25rem;
+      display: none;
+    }
+    .selection-info.visible { display: block; }
+
+    /* ─── Botones ─────────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .7rem 1.6rem;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: .92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--t);
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--antique-ruby);
+      color: var(--queen-pink);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--french-puce); }
+    .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--antique-ruby);
+      border: 1.5px solid var(--antique-ruby);
+    }
+    .btn-secondary:hover { background: var(--queen-pink); }
+    .btn-lg { padding: .9rem 2.2rem; font-size: 1rem; border-radius: 10px; }
+
+    /* ─── Barra de progreso ───────────────────────────────────────────────── */
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: .85rem;
+      color: var(--solid-pink);
+      margin-bottom: .45rem;
+    }
+    .progress-track {
+      height: 8px;
+      background: var(--queen-pink);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--antique-ruby), var(--solid-pink));
+      border-radius: 999px;
+      transition: width .4s ease;
+    }
+
+    /* ─── Lista de URLs procesadas ────────────────────────────────────────── */
+    .url-list {
+      display: flex;
+      flex-direction: column;
+      gap: .45rem;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: .2rem;
+    }
+    .url-list::-webkit-scrollbar { width: 4px; }
+    .url-list::-webkit-scrollbar-track { background: transparent; }
+    .url-list::-webkit-scrollbar-thumb { background: var(--parrot-pink); border-radius: 2px; }
+
+    .url-item {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      padding: .55rem .75rem;
+      background: var(--bg);
+      border-radius: 8px;
+      font-size: .85rem;
+      animation: fadeUp 200ms both;
+    }
+    .url-item img.fav {
+      width: 16px;
+      height: 16px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      object-fit: contain;
+    }
+    .url-item .u-domain {
+      font-weight: 600;
+      color: var(--french-puce);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 130px;
+      flex-shrink: 0;
+    }
+    .url-item .u-title {
+      flex: 1;
+      color: var(--solid-pink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .url-item .u-status { flex-shrink: 0; font-size: 1rem; }
+    .s-ok      { color: #2a8a5a; }
+    .s-partial { color: #c97c2a; }
+    .s-error   { color: #b53535; }
+
+    /* ─── Card de éxito / descarga ───────────────────────────────────────── */
+    .success-card {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+    }
+    .success-circle {
+      width: 76px;
+      height: 76px;
+      background: var(--queen-pink);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.2rem;
+      color: var(--antique-ruby);
+    }
+    .success-card h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      color: var(--french-puce);
+      font-size: 1.5rem;
+      margin-bottom: .5rem;
+    }
+    .success-card .count-text {
+      color: var(--solid-pink);
+      font-size: .95rem;
+      margin-bottom: 2rem;
+    }
+    .success-card .count-text strong { color: var(--antique-ruby); font-size: 1.4rem; }
+    .action-row {
+      display: flex;
+      gap: .9rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* ─── Mensaje de error ───────────────────────────────────────────────── */
+    .error-msg {
+      background: #fdecea;
+      border: 1px solid #f5b7b1;
+      color: #922b21;
+      border-radius: 8px;
+      padding: .7rem 1rem;
+      font-size: .88rem;
+      margin-top: .9rem;
+    }
+
+    /* ─── Spinner ─────────────────────────────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(123,29,38,.2);
+      border-top-color: var(--antique-ruby);
+      border-radius: 50%;
+      animation: spin .75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── Indicadores de paso ─────────────────────────────────────────────── */
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      margin-bottom: 1.75rem;
+    }
+    .step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .75rem;
+      font-weight: 700;
+      border: 2px solid var(--parrot-pink);
+      color: var(--parrot-pink);
+      transition: all var(--t);
+    }
+    .step-dot.done   { background: var(--antique-ruby); border-color: var(--antique-ruby); color: var(--queen-pink); }
+    .step-dot.active { border-color: var(--antique-ruby); color: var(--antique-ruby); }
+    .step-line {
+      height: 2px;
+      width: 40px;
+      background: var(--queen-pink);
+      border-radius: 1px;
+    }
+    .step-line.done { background: var(--antique-ruby); }
+
+    /* ─── Footer ──────────────────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 1.4rem;
+      color: var(--parrot-pink);
+      font-size: .82rem;
+    }
+    footer a { color: var(--solid-pink); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ─── Botón de ayuda ──────────────────────────────────────────────────── */
+    .help-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      margin-top: 1.1rem;
+      font-size: .88rem;
+      color: var(--solid-pink);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .help-link:hover { color: var(--antique-ruby); }
+
+    /* ─── Modal overlay ───────────────────────────────────────────────────── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 16, 20, .45);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(76,18,8,.18);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: fadeUp .25s both;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.4rem 1.6rem 1rem;
+      border-bottom: 1px solid var(--queen-pink);
+    }
+    .modal-header h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.2rem;
+      color: var(--french-puce);
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--parrot-pink);
+      font-size: 1.4rem;
+      line-height: 1;
+      padding: .2rem .4rem;
+      border-radius: 6px;
+      transition: color var(--t);
+    }
+    .modal-close:hover { color: var(--french-puce); }
+
+    /* ─── Pestañas de navegador ───────────────────────────────────────────── */
+    .browser-tabs {
+      display: flex;
+      gap: .4rem;
+      padding: 1rem 1.6rem .6rem;
+      border-bottom: 1px solid var(--queen-pink);
+    }
+    .browser-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .4rem .9rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--parrot-pink);
+      background: none;
+      font-family: inherit;
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--solid-pink);
+      cursor: pointer;
+      transition: all var(--t);
+    }
+    .browser-tab:hover { border-color: var(--solid-pink); background: var(--queen-pink); }
+    .browser-tab.active {
+      background: var(--antique-ruby);
+      border-color: var(--antique-ruby);
+      color: var(--white);
+    }
+
+    /* ─── Contenido del tutorial ──────────────────────────────────────────── */
+    .tutorial-panel { display: none; padding: 1.4rem 1.6rem 1.6rem; }
+    .tutorial-panel.active { display: block; }
+
+    .tutorial-tip {
+      background: var(--queen-pink);
+      border-radius: 8px;
+      padding: .6rem .9rem;
+      font-size: .82rem;
+      color: var(--french-puce);
+      margin-bottom: 1.2rem;
+    }
+    .tutorial-tip strong { color: var(--antique-ruby); }
+
+    .step-list { display: flex; flex-direction: column; gap: .85rem; }
+    .step-item {
+      display: flex;
+      gap: .9rem;
+      align-items: flex-start;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--antique-ruby);
+      color: var(--white);
+      font-size: .78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-text { padding-top: .3rem; font-size: .9rem; color: var(--text); line-height: 1.5; }
+    .step-text .kbd {
+      display: inline-block;
+      background: var(--queen-pink);
+      color: var(--french-puce);
+      font-size: .78rem;
+      font-weight: 700;
+      padding: .1rem .45rem;
+      border-radius: 5px;
+      border: 1px solid var(--parrot-pink);
+      font-family: monospace;
+    }
+    .step-text .highlight {
+      font-weight: 600;
+      color: var(--antique-ruby);
+    }
+
+    .modal-footer {
+      padding: .9rem 1.6rem 1.4rem;
+      text-align: center;
+      border-top: 1px solid var(--queen-pink);
+    }
+    .modal-footer p { font-size: .82rem; color: var(--parrot-pink); }
+  </style>
+</head>
+
+<body>
+  <main>
+
+    <!-- Cabecera -->
+    <header class="app-header">
+      <div class="badge">Marcadores → APA 7</div>
+      <h1>Referencias Bibliográficas<br>desde tus Marcadores</h1>
+      <p>Convierte carpetas de marcadores del navegador en citas APA 7ma edición y descárgalas en Word.</p>
+    </header>
+
+    <!-- Indicadores de paso -->
+    <nav class="step-indicator" id="step-indicator" aria-label="Progreso">
+      <div class="step-dot active" id="dot-1">1</div>
+      <div class="step-line" id="line-1"></div>
+      <div class="step-dot" id="dot-2">2</div>
+      <div class="step-line" id="line-2"></div>
+      <div class="step-dot" id="dot-3">3</div>
+      <div class="step-line" id="line-3"></div>
+      <div class="step-dot" id="dot-4">4</div>
+    </nav>
+
+    <!-- ── PASO 1: Subir archivo ─────────────────────────────────────────── -->
+    <section id="step-1" class="step active" aria-label="Subir archivo de marcadores">
+      <div class="card">
+        <div class="step-header">
+          <h2>Sube tu archivo de marcadores</h2>
+          <p>Exporta los marcadores de tu navegador como HTML y súbelos aquí.</p>
+        </div>
+
+        <div class="drop-zone" id="drop-zone">
+          <!-- El input file cubre toda la zona para que el click funcione en cualquier lugar -->
+          <input type="file" id="file-input" accept=".html" aria-label="Seleccionar archivo de marcadores" />
+
+          <div id="drop-zone-content">
+            <!-- Ícono de marcador -->
+            <svg class="drop-icon" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>
+            </svg>
+            <h3>Arrastra tu archivo de marcadores aquí</h3>
+            <p class="subtitle">o haz clic para seleccionar desde tu equipo</p>
+            <span class="file-badge">Solo archivos .HTML</span>
+          </div>
+        </div>
+
+        <div id="upload-error"></div>
+
+        <div style="text-align:center;">
+          <button class="help-link" id="btn-help" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            ¿No sabes cómo exportar tus marcadores? Ver guía paso a paso
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MODAL: Tutorial de exportación ────────────────────────────────── -->
+    <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal">
+
+        <div class="modal-header">
+          <h3 id="modal-title">¿Cómo exportar tus marcadores?</h3>
+          <button class="modal-close" id="modal-close" aria-label="Cerrar">&times;</button>
+        </div>
+
+        <!-- Pestañas de navegador -->
+        <div class="browser-tabs">
+          <button class="browser-tab" id="tab-chrome" data-browser="chrome">
+            <!-- Ícono Chrome SVG simple -->
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/>
+              <line x1="21.17" y1="8" x2="12" y2="8"/>
+              <line x1="3.95" y1="6.06" x2="8.54" y2="14"/>
+              <line x1="10.88" y1="21.94" x2="15.46" y2="14"/>
+            </svg>
+            Chrome
+          </button>
+          <button class="browser-tab" id="tab-edge" data-browser="edge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/>
+            </svg>
+            Edge
+          </button>
+          <button class="browser-tab" id="tab-firefox" data-browser="firefox">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><path d="M12 2a7 7 0 017 7"/>
+            </svg>
+            Firefox
+          </button>
+        </div>
+
+        <!-- Chrome -->
+        <div class="tutorial-panel" id="panel-chrome">
+          <div class="tutorial-tip">
+            Atajo rápido: presiona <strong>Ctrl + Shift + O</strong> para abrir el administrador de marcadores.
+          </div>
+          <ol class="step-list">
+            <li class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-text">Abre Chrome y presiona <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">O</span> en tu teclado. Se abrirá el <span class="highlight">Administrador de marcadores</span> en una nueva pestaña.</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-text">Busca el botón con <span class="highlight">tres puntos ⋮</span> en la esquina superior derecha de esa pestaña (al lado de la barra de búsqueda).</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">3</div>
+              <div class="step-text">Haz clic en los tres puntos y selecciona <span class="highlight">"Exportar marcadores"</span>.</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">4</div>
+              <div class="step-text">Se descargará un archivo <span class="kbd">.html</span> en tu computadora. ¡Ese es el archivo que debes subir aquí!</div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Edge -->
+        <div class="tutorial-panel" id="panel-edge">
+          <div class="tutorial-tip">
+            Atajo rápido: presiona <strong>Ctrl + Shift + O</strong> para abrir tus favoritos.
+          </div>
+          <ol class="step-list">
+            <li class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-text">Abre Edge y presiona <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">O</span>. Se abrirá el panel de <span class="highlight">Favoritos</span>.</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-text">En la parte superior del panel, busca el botón con <span class="highlight">tres puntos ⋯</span> y haz clic en él.</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">3</div>
+              <div class="step-text">Selecciona <span class="highlight">"Exportar favoritos"</span> del menú que aparece.</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">4</div>
+              <div class="step-text">Elige dónde guardar el archivo <span class="kbd">.html</span> y haz clic en Guardar. ¡Ese archivo es el que subes aquí!</div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Firefox -->
+        <div class="tutorial-panel" id="panel-firefox">
+          <div class="tutorial-tip">
+            Atajo rápido: presiona <strong>Ctrl + Shift + O</strong> o <strong>Ctrl + Shift + B</strong> para abrir la biblioteca de marcadores.
+          </div>
+          <ol class="step-list">
+            <li class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-text">Abre Firefox y presiona <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">O</span> (o <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">B</span>). Se abrirá la ventana <span class="highlight">Biblioteca</span>.</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-text">En la barra de menú de esa ventana, haz clic en <span class="highlight">"Importar y respaldar"</span>.</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">3</div>
+              <div class="step-text">Selecciona <span class="highlight">"Exportar marcadores en HTML…"</span> del menú desplegable.</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">4</div>
+              <div class="step-text">Elige dónde guardar el archivo <span class="kbd">.html</span>. ¡Ese es el archivo que subes aquí!</div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="modal-footer">
+          <p>Una vez descargado el archivo, arrástralo o selecciónalo en la zona de arriba.</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── PASO 2: Seleccionar carpeta ──────────────────────────────────── -->
+    <section id="step-2" class="step" aria-label="Seleccionar carpeta de marcadores">
+      <div class="card">
+        <div class="step-header">
+          <h2>Selecciona una carpeta</h2>
+          <p>Elige qué carpeta de marcadores deseas convertir a referencias APA.</p>
+        </div>
+
+        <div class="folders-grid" id="folders-grid" role="list"></div>
+
+        <div class="selection-info" id="selection-info" role="status"></div>
+
+        <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-lg" id="btn-process" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+            Generar referencias APA
+          </button>
+          <button class="btn btn-secondary" id="btn-back-1">← Cambiar archivo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PASO 3: Procesando ─────────────────────────────────────────────── -->
+    <section id="step-3" class="step" aria-label="Procesando URLs">
+      <div class="card">
+        <div class="step-header">
+          <h2>Extrayendo información…</h2>
+          <p>Consultando cada URL para obtener autor, fecha y título. Esto puede tomar un momento.</p>
+        </div>
+
+        <div class="progress-meta">
+          <span id="progress-label">Iniciando…</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div class="url-list" id="url-list" role="log" aria-live="polite"></div>
+
+        <div id="processing-error" style="margin-top:.75rem;"></div>
+      </div>
+    </section>
+
+    <!-- ── PASO 4: Descarga ───────────────────────────────────────────────── -->
+    <section id="step-4" class="step" aria-label="Listo para descargar">
+      <div class="card success-card">
+        <div class="success-circle">
+          <!-- Ícono Word / documento -->
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10 9 9 9 8 9"/>
+          </svg>
+        </div>
+
+        <h2>¡Referencias generadas!</h2>
+        <p class="count-text">
+          Se crearon <strong id="refs-count">0</strong> referencias en formato APA 7ma edición.
+        </p>
+
+        <div class="action-row">
+          <button class="btn btn-primary btn-lg" id="btn-download">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Descargar .docx
+          </button>
+          <button class="btn btn-secondary" id="btn-reset">
+            ↺ Procesar otra carpeta
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Hecho con ❤ para facilitar la vida académica ·
+    <a href="https://apastyle.apa.org/style-grammar-guidelines/references" target="_blank" rel="noopener">
+      Normas APA 7
+    </a>
+  </footer>
+
+  <script>
+    // ── Estado global ────────────────────────────────────────────────────────
+    const estado = {
+      carpetas: [],          // Lista de carpetas del archivo parseado
+      carpetaSeleccionada: null,
+      jobId: null,
+      pollTimer: null,
+      pasoActual: 1,
+    };
+
+    // ── Utilidades DOM ───────────────────────────────────────────────────────
+    const el = id => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return (str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ── Navegación entre pasos ───────────────────────────────────────────────
+    function irAPaso(n) {
+      // Ocultar paso actual
+      el(`step-${estado.pasoActual}`).classList.remove('active');
+
+      // Actualizar indicadores
+      for (let i = 1; i <= 4; i++) {
+        const dot  = el(`dot-${i}`);
+        const line = el(`line-${i}`);
+        dot.classList.remove('active', 'done');
+        if (line) line.classList.remove('done');
+
+        if (i < n) {
+          dot.classList.add('done');
+          dot.innerHTML = '✓';
+          if (line) line.classList.add('done');
+        } else if (i === n) {
+          dot.classList.add('active');
+          dot.innerHTML = i;
+        } else {
+          dot.innerHTML = i;
+        }
+      }
+
+      // Mostrar nuevo paso
+      estado.pasoActual = n;
+      el(`step-${n}`).classList.remove('active'); // quitar para forzar re-animación
+      void el(`step-${n}`).offsetWidth;           // reflow
+      el(`step-${n}`).classList.add('active');
+    }
+
+    // ── Paso 1: Drag & drop ──────────────────────────────────────────────────
+    (function iniciarDropZone() {
+      const zona = el('drop-zone');
+      const input = el('file-input');
+
+      zona.addEventListener('dragover', e => {
+        e.preventDefault();
+        zona.classList.add('dragover');
+      });
+      zona.addEventListener('dragleave', () => zona.classList.remove('dragover'));
+      zona.addEventListener('drop', e => {
+        e.preventDefault();
+        zona.classList.remove('dragover');
+        const archivo = e.dataTransfer.files[0];
+        if (archivo) procesarArchivo(archivo);
+      });
+
+      input.addEventListener('change', e => {
+        if (e.target.files[0]) procesarArchivo(e.target.files[0]);
+      });
+    })();
+
+    function mostrarCargandoEnZona() {
+      el('drop-zone-content').innerHTML = `
+        <div class="dz-loading">
+          <div class="spinner"></div>
+          <p>Analizando archivo de marcadores…</p>
+        </div>`;
+      el('file-input').disabled = true;
+    }
+
+    function restaurarDropZone() {
+      el('drop-zone-content').innerHTML = `
+        <svg class="drop-icon" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>
+        </svg>
+        <h3>Arrastra tu archivo de marcadores aquí</h3>
+        <p class="subtitle">o haz clic para seleccionar desde tu equipo</p>
+        <span class="file-badge">Solo archivos .HTML</span>`;
+      el('file-input').disabled = false;
+      el('file-input').value = '';
+    }
+
+    function mostrarErrorSubida(msg) {
+      el('upload-error').innerHTML = `<div class="error-msg">${escapeHtml(msg)}</div>`;
+      restaurarDropZone();
+    }
+
+    async function procesarArchivo(archivo) {
+      el('upload-error').innerHTML = '';
+
+      if (!archivo.name.toLowerCase().endsWith('.html')) {
+        mostrarErrorSubida('El archivo debe ser .html (exportado desde Chrome, Firefox o Edge).');
+        return;
+      }
+
+      mostrarCargandoEnZona();
+
+      const form = new FormData();
+      form.append('file', archivo);
+
+      try {
+        const res  = await fetch('/upload', { method: 'POST', body: form });
+        const data = await res.json();
+
+        if (data.error) {
+          mostrarErrorSubida(data.error);
+          return;
+        }
+
+        estado.carpetas = data.folders;
+        renderizarCarpetas();
+        irAPaso(2);
+
+      } catch (err) {
+        mostrarErrorSubida('Error de conexión: ' + err.message);
+      }
+    }
+
+    // ── Paso 2: Selección de carpeta ─────────────────────────────────────────
+    function renderizarCarpetas() {
+      const grilla = el('folders-grid');
+      grilla.innerHTML = '';
+
+      if (estado.carpetas.length === 0) {
+        grilla.innerHTML = '<p style="color:var(--solid-pink);font-size:.9rem">No se encontraron carpetas con URLs.</p>';
+        return;
+      }
+
+      estado.carpetas.forEach(carpeta => {
+        const chip = document.createElement('button');
+        chip.className = 'folder-chip';
+        chip.setAttribute('role', 'listitem');
+        chip.innerHTML = `
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+          </svg>
+          ${escapeHtml(carpeta.name)}
+          <span class="chip-count">${carpeta.count}</span>`;
+
+        chip.addEventListener('click', () => elegirCarpeta(carpeta, chip));
+        grilla.appendChild(chip);
+      });
+    }
+
+    function elegirCarpeta(carpeta, chipEl) {
+      document.querySelectorAll('.folder-chip').forEach(c => c.classList.remove('selected'));
+      chipEl.classList.add('selected');
+      estado.carpetaSeleccionada = carpeta;
+
+      const info = el('selection-info');
+      info.textContent = `Carpeta: "${carpeta.name}" — ${carpeta.count} URL${carpeta.count !== 1 ? 's' : ''}`;
+      info.classList.add('visible');
+
+      el('btn-process').disabled = false;
+    }
+
+    el('btn-back-1').addEventListener('click', () => {
+      estado.carpetaSeleccionada = null;
+      restaurarDropZone();
+      irAPaso(1);
+    });
+
+    el('btn-process').addEventListener('click', iniciarProcesamiento);
+
+    // ── Paso 3: Procesamiento ────────────────────────────────────────────────
+    async function iniciarProcesamiento() {
+      if (!estado.carpetaSeleccionada) return;
+
+      irAPaso(3);
+      el('progress-fill').style.width = '0%';
+      el('progress-label').textContent = 'Iniciando…';
+      el('progress-pct').textContent = '0%';
+      el('url-list').innerHTML = '';
+      el('processing-error').innerHTML = '';
+
+      try {
+        const res = await fetch('/process', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            folder: estado.carpetaSeleccionada.name,
+            urls:   estado.carpetaSeleccionada.urls,
+          }),
+        });
+        const data = await res.json();
+
+        if (data.error) {
+          mostrarErrorProcesamiento(data.error);
+          return;
+        }
+
+        estado.jobId = data.job_id;
+
+        // Polling cada 2 segundos
+        estado.pollTimer = setInterval(consultarProgreso, 2000);
+        consultarProgreso(); // llamada inmediata
+
+      } catch (err) {
+        mostrarErrorProcesamiento('Error al iniciar: ' + err.message);
+      }
+    }
+
+    async function consultarProgreso() {
+      if (!estado.jobId) return;
+
+      try {
+        const res  = await fetch(`/poll/${estado.jobId}`);
+        const data = await res.json();
+
+        // Actualizar barra
+        const pct = data.total > 0 ? Math.round((data.done / data.total) * 100) : 0;
+        el('progress-fill').style.width = pct + '%';
+        el('progress-label').textContent = `${data.done} de ${data.total} URLs procesadas`;
+        el('progress-pct').textContent = pct + '%';
+
+        // Añadir solo los ítems nuevos para evitar parpadeo
+        const lista = el('url-list');
+        const yaRenderizados = lista.children.length;
+        const nuevos = (data.progress || []).slice(yaRenderizados);
+
+        nuevos.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'url-item';
+
+          const iconoEstado =
+            item.status === 'ok'      ? '<span class="u-status s-ok">✓</span>'      :
+            item.status === 'partial' ? '<span class="u-status s-partial">⚠</span>' :
+                                        '<span class="u-status s-error">✗</span>';
+
+          const favUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(item.domain)}&sz=16`;
+
+          div.innerHTML = `
+            <img class="fav" src="${favUrl}"
+                 onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%222%22 fill=%22%23CA99AB%22/%3E%3C/svg%3E'"
+                 alt="" loading="lazy" />
+            <span class="u-domain" title="${escapeHtml(item.domain)}">${escapeHtml(item.domain)}</span>
+            <span class="u-title"  title="${escapeHtml(item.title)}">${escapeHtml(item.title || '(sin título)')}</span>
+            ${iconoEstado}`;
+
+          lista.appendChild(div);
+          lista.scrollTop = lista.scrollHeight;
+        });
+
+        // Verificar si terminó
+        if (data.status === 'done') {
+          clearInterval(estado.pollTimer);
+          estado.pollTimer = null;
+          setTimeout(() => mostrarDescarga(data.references_count), 900);
+        } else if (data.status === 'error') {
+          clearInterval(estado.pollTimer);
+          estado.pollTimer = null;
+          mostrarErrorProcesamiento(data.error || 'Error desconocido al procesar.');
+        }
+
+      } catch (err) {
+        // Error de red transitorio — no detener el polling
+        console.warn('Error de polling:', err.message);
+      }
+    }
+
+    function mostrarErrorProcesamiento(msg) {
+      el('processing-error').innerHTML = `<div class="error-msg">${escapeHtml(msg)}</div>`;
+    }
+
+    // ── Paso 4: Descarga ─────────────────────────────────────────────────────
+    function mostrarDescarga(cantidad) {
+      el('refs-count').textContent = cantidad;
+      irAPaso(4);
+    }
+
+    el('btn-download').addEventListener('click', () => {
+      if (estado.jobId) {
+        window.location.href = `/download/${estado.jobId}`;
+      }
+    });
+
+    el('btn-reset').addEventListener('click', reiniciarApp);
+
+    // ── Modal de ayuda ───────────────────────────────────────────────────────
+    (function iniciarModal() {
+      const overlay  = el('modal-overlay');
+      const btnHelp  = el('btn-help');
+      const btnClose = el('modal-close');
+      const tabs     = document.querySelectorAll('.browser-tab');
+      const panels   = document.querySelectorAll('.tutorial-panel');
+
+      function detectarNavegador() {
+        const ua = navigator.userAgent.toLowerCase();
+        if (ua.includes('edg/') || ua.includes('edge/')) return 'edge';
+        if (ua.includes('firefox'))                       return 'firefox';
+        return 'chrome'; // Chrome, Brave, Opera, etc.
+      }
+
+      function activarPestana(nombre) {
+        tabs.forEach(t => {
+          t.classList.toggle('active', t.dataset.browser === nombre);
+        });
+        panels.forEach(p => {
+          p.classList.toggle('active', p.id === `panel-${nombre}`);
+        });
+      }
+
+      btnHelp.addEventListener('click', () => {
+        activarPestana(detectarNavegador());
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      });
+
+      function cerrarModal() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      btnClose.addEventListener('click', cerrarModal);
+      overlay.addEventListener('click', e => { if (e.target === overlay) cerrarModal(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModal(); });
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => activarPestana(tab.dataset.browser));
+      });
+    })();
+
+    function reiniciarApp() {
+      if (estado.pollTimer) {
+        clearInterval(estado.pollTimer);
+        estado.pollTimer = null;
+      }
+      estado.carpetas = [];
+      estado.carpetaSeleccionada = null;
+      estado.jobId = null;
+
+      // Resetear paso 2
+      el('folders-grid').innerHTML = '';
+      el('selection-info').classList.remove('visible');
+      el('btn-process').disabled = true;
+
+      // Resetear paso 3
+      el('url-list').innerHTML = '';
+      el('progress-fill').style.width = '0%';
+
+      // Restaurar drop zone
+      restaurarDropZone();
+      el('upload-error').innerHTML = '';
+
+      irAPaso(1);
+    }
+  </script>
+</body>
+</html>

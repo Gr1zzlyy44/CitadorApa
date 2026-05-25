@@ -1,0 +1,8 @@
+flask
+requests
+beautifulsoup4
+trafilatura
+newspaper3k
+python-docx
+lxml
+charset-normalizer
